@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>星露农场</title><link rel="icon" href="data:,">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#123126"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>星露农场 · 竖屏手游</title><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
 :root{--ink:#502716;--edge:#431d13;--honey:#ed9434;--ivory:#fff1bc;--soft:#ffd995;--leaf:#50803c}
@@ -70,6 +71,7 @@ h2,h3,p{margin:0}h2{font-size:26px;letter-spacing:2px}h3{font-size:20px}
 .item:last-child{margin-bottom:0}
 .item .info{flex:1}
 .item .btn{height:37px;min-width:88px;font-size:16px;gap:4px;padding:3px 10px}
+.item .actions{display:flex;align-items:center;gap:6px;flex:none}
 small,.desc{font-size:15px;color:#895233}
 .price{display:inline-flex;gap:4px;align-items:center;color:#834318}
 .summary{display:flex;justify-content:space-around;align-items:center;background:#f2c37a;border-radius:5px;box-shadow:inset 0 2px #d08c45;padding:8px 4px;margin-top:14px;font-size:16px}
@@ -794,12 +796,21 @@ function drawPanel(){
   p.innerHTML=dialog('chest','古树重焕生机','你平息了守卫的怒火，祭坛通向家的路亮起来了。<br><br>'+['w3','a2','r2'].map(i=>icon(i,53)).join('　')+'<br>古树圣剑、古树战甲、树心项链<br>已放入背包，另获得 200 金币。','home','返回农场','留在祭坛');return
  }
  if(type==='guide'){
+  const mobile=!!window.__MOBILE_GAME__;
   p.innerHTML=head('book','农场手册')+'<div class="guide">'+
+  (mobile?
+  '<h3>田园生活</h3><p>左下角<b>摇杆</b>走路。靠近田格后点右边的<b>互动键</b>，锄地、播种、浇水、收获会自动识别。点下方种子栏换种子。</p>'+
+  '<p>走到左上<b>小屋</b>门口点「睡觉」结束今天；走到右上<b>商店</b>门口点「进店」买卖。每天浇水，成熟后靠近收获。亮角框是当前田格。</p>'+
+  '<h3>出门冒险</h3><p>走上发光的<b>传送圈</b>就会换地图：农场 → 森林 → 河畔 → 海滩 → 祭坛。<b>攻击键</b>朝当前方向挥剑，按住可以连续攻击。点<b>背包</b>换装备。</p>'+
+  '<p>看到怪物头上的「!」就躲开，Boss 的红圈要离开范围。倒下会回农场，损失最多 12 金币。</p>'+
+  '<h3>存档与设置</h3><p>进度自动保存在这个浏览器里。右上角按钮切换音乐、打开手册；手册里也能回标题。</p>'
+  :
   '<h3>田园生活</h3><p><kbd>WASD</kbd> 或方向键移动。面朝田格，按 <kbd>空格</kbd> 锄地、播种、浇水，按 <kbd>1–4</kbd> 换种子。亮角框标出当前田格，水滴表示今天已浇水。</p>'+
   '<p>到左上小屋门前按空格睡觉。每天浇水，作物成熟后按空格收获。右上方的商店收购作物和装备。每季 14 天，换季会保留作物。</p>'+
   '<h3>出门冒险</h3><p>走进光圈，或在圈旁按空格传送。穿过森林，沿木桥过河，再从海滩去古树祭坛。<kbd>J</kbd> 向前挥剑，鼠标左键朝指针挥剑，空格也可攻击。</p>'+
   '<p>按 <kbd>B</kbd> 打开背包更换装备。击中敌人后记得躲开红圈。倒下会回农场，损失最多 12 金币。</p>'+
-  '<h3>存档与设置</h3><p>进度自动保存在当前浏览器本地。<kbd>M</kbd> 切换音乐，<kbd>H</kbd> 查看手册，<kbd>Esc</kbd> 暂停或返回。</p></div>'+
+  '<h3>存档与设置</h3><p>进度自动保存在当前浏览器本地。<kbd>M</kbd> 切换音乐，<kbd>H</kbd> 查看手册，<kbd>Esc</kbd> 暂停或返回。</p>')+
+  '</div>'+
   '<div class="row dialogActions">'+(play?button('title','回到标题','light'):'')+button('close',play?'继续冒险':'知道了','green')+'</div>';return
  }
  const t=stats(),tabs=shop?{seed:'种子',buy:'武器与装备',food:'出售作物',items:'出售装备'}:{seed:'种子',food:'作物',items:'装备'};
@@ -807,7 +818,7 @@ function drawPanel(){
  '<div class="tabs">'+Object.entries(tabs).map(([k,v])=>button('tab-'+k,v,k===tab?'green':'light')).join('')+'</div>';
  let rows=[];
  function row(im,title,desc,actions){
-  rows.push('<div class="item">'+icon(im,47)+'<div class="info">'+title+'<br><small>'+desc+'</small></div>'+actions+'</div>')
+  rows.push('<div class="item">'+icon(im,47)+'<div class="info">'+title+'<br><small>'+desc+'</small></div>'+(actions?'<div class="actions">'+actions+'</div>':'')+'</div>')
  }
  if(tab==='seed'||tab==='food')plants.forEach((c,i)=>{
   const isSeed=tab==='seed',n=isSeed?s.seeds[i]:s.food[i];
@@ -1157,5 +1168,279 @@ async function boot(){
  ready=true;showMenu();paint();requestAnimationFrame(frame)
 }
 boot();
+
+/* =========================================================================
+   星露农场 · 竖屏手游适配层
+   - 竖屏手机舞台（桌面预览时居中成手机画幅）
+   - 摄像机跟随：画面放大、横向跟随农夫，整张地图高度完整保留
+   - 左侧虚拟摇杆 + 右侧「互动 / 攻击 / 背包」触屏按键
+   - 自动适配原标题、游戏 HUD、商店 / 背包 / 手册弹窗
+   - 键盘玩法继续保留，方便在电脑上调试
+   ========================================================================= */
+(function(){
+'use strict';
+
+var css=[
+':root{--m-hair:#ffd98b;--m-cream:#fff1c5}',
+'html,body{margin:0!important;width:100%;height:100%;overflow:hidden;background:#081b18}',
+'body.portrait-mobile{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;min-height:100dvh;touch-action:manipulation;-webkit-tap-highlight-color:transparent;color:var(--ink);font:700 17px/1.4 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}',
+'#stage{--sa-b:env(safe-area-inset-bottom, 0px);--mtop:calc(78px + env(safe-area-inset-top, 0px));--mvh:clamp(270px,46dvh,470px);--joy-size:clamp(112px,34vw,138px);--attack-size:clamp(74px,21vw,88px);position:relative!important;left:auto!important;top:auto!important;flex:0 0 auto;width:min(100vw,480px);height:100vh;height:100dvh;transform:none!important;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 20% 96%,#265b43 0,transparent 35%),radial-gradient(circle at 84% 90%,#27533d 0,transparent 32%),linear-gradient(#173b2f 0%,#122d24 55%,#0a201b 100%);box-shadow:0 0 0 1px #e8b36422,0 0 80px #000a}',
+'#mView{position:absolute;left:0;top:var(--mtop);width:100%;height:var(--mvh);overflow:hidden;background:#6dc3de;z-index:2;border-radius:0 0 24px 24px;box-shadow:0 4px 0 #b7672e,0 7px 0 #5a2b19,0 13px 18px #0009}',
+'body:not(.m-playing) #mView{top:0;height:clamp(280px,48dvh,480px);border-radius:0 0 30px 30px}',
+'#mView #world{position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:1152px!important;height:648px!important;max-width:none!important;transform-origin:0 0!important;will-change:transform;touch-action:none}',
+'#hud{position:absolute!important;inset:0!important;z-index:20!important;pointer-events:none}',
+'#hud button{pointer-events:auto}',
+'#profile{position:absolute!important;left:6px!important;top:calc(4px + env(safe-area-inset-top,0px))!important;transform:scale(.72);transform-origin:top left;opacity:1!important}',
+'#status{position:absolute!important;right:6px!important;top:calc(5px + env(safe-area-inset-top,0px))!important;gap:6px!important;transform:scale(.68);transform-origin:top right;opacity:1!important}',
+'#corner{position:absolute!important;right:5px!important;top:calc(37px + env(safe-area-inset-top,0px))!important;gap:8px!important;transform:scale(.84);transform-origin:top right;z-index:30!important}',
+'body:not(.m-playing) #corner{top:calc(6px + env(safe-area-inset-top,0px))!important;right:6px!important}',
+'#place{position:absolute!important;top:calc(var(--mtop) + 5px)!important;left:50%!important;transform:translateX(-50%) scale(.76)!important;transform-origin:top center;opacity:1!important;font-size:17px!important;white-space:nowrap;z-index:35!important}',
+'#bossHUD{position:absolute!important;top:calc(var(--mtop) + 3px)!important;left:50%!important;transform:translateX(-50%) scale(.86)!important;transform-origin:top center;width:340px!important;z-index:36!important}',
+'#quick{position:absolute!important;left:50%!important;top:calc(var(--mtop) + var(--mvh) + 10px)!important;bottom:auto!important;transform:translateX(-50%) scale(.88)!important;transform-origin:top center!important;opacity:1!important;z-index:30!important;margin:0!important}',
+'#quick.wild{display:none!important}',
+'#quick .slot:nth-child(n+5){display:none!important}',
+'#quick .slot b{display:none!important}',
+'#context{position:absolute!important;left:50%!important;bottom:auto!important;top:calc(var(--mtop) + var(--mvh) + 82px)!important;transform:translateX(-50%) scale(.82)!important;transform-origin:top center!important;min-height:0!important;white-space:nowrap;margin:0!important;z-index:30!important;opacity:1!important;padding:6px 12px!important}',
+'#context kbd{display:none!important}',
+'#context img{width:22px!important;height:22px!important}',
+'#toast{top:calc(var(--mtop) + 54px)!important;font-size:14px!important;line-height:1.45!important;max-width:88vw!important;white-space:normal!important;padding:6px 13px!important;z-index:180!important}',
+'#dawn{z-index:150!important;padding:20px;text-align:center}',
+'#shade{z-index:100!important;padding:10px;background:#1f143dc4!important;backdrop-filter:blur(2px);overscroll-behavior:contain}',
+'#panel{width:100%!important;max-width:430px!important;max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 14px 18px!important;border-radius:10px!important;touch-action:pan-y}',
+'#panel.compact{width:min(100%,380px)!important;padding:20px 18px!important}',
+'#panel h2{font-size:21px!important;letter-spacing:1px!important}',
+'#panel h2 img{width:30px!important;height:30px!important}',
+'#panel .close{width:32px!important;height:32px!important;font-size:23px!important}',
+'#panel .row{gap:6px}',
+'#panel .tabs{margin:12px 0 8px!important;gap:4px!important}',
+'#panel .tabs button{height:38px!important;font-size:12.5px!important;padding:2px 2px!important;white-space:nowrap;gap:0}',
+'#panel .item{height:auto!important;min-height:60px;padding:6px 8px!important;gap:8px!important;margin-bottom:5px!important;flex-wrap:wrap!important}',
+'#panel .item>img{width:38px!important;height:38px!important}',
+'#panel .item .info{font-size:14px!important;line-height:1.4;min-width:0;flex:1}',
+'#panel .info small,#panel small,#panel .desc{font-size:11px!important;line-height:1.35}',
+'#panel .item .actions{display:flex!important;align-items:center;flex-wrap:wrap;gap:5px!important;flex:1 0 100%;justify-content:flex-end}',
+'#panel .item .btn{height:34px!important;min-width:0!important;font-size:13px!important;padding:2px 10px!important;gap:3px!important}',
+'#panel .item .btn img{width:15px!important;height:15px!important}',
+'#panel .summary{margin-top:8px!important;padding:6px 3px!important;font-size:11.5px!important;gap:4px;flex-wrap:wrap}',
+'#panel .summary span{white-space:nowrap}',
+'#panel .summary img{width:16px!important;height:16px!important}',
+'#panel .pages{height:32px!important;gap:10px!important;margin-top:8px!important;font-size:13px}',
+'#panel .pages .btn{font-size:12px!important;padding:2px 8px!important}',
+'#panel .dialogActions{margin-top:16px!important;gap:10px!important}',
+'#panel .dialogActions .btn{flex:1;min-width:0!important;font-size:16px!important}',
+'#panel .details{font-size:14px!important;line-height:1.65!important;margin:12px 0!important}',
+'#panel .guide{font-size:13.5px!important;line-height:1.8!important;margin-top:10px!important}',
+'#panel .guide h3{font-size:16px!important;margin:10px 0 3px!important}',
+'#panel .guide p{padding:2px 0!important}',
+'#panel .guide kbd{font-size:12px!important;padding:1px 5px!important}',
+'#mainMenu{top:auto!important;bottom:calc(13dvh + var(--sa-b))!important;left:50%!important;transform:translateX(-50%)!important;display:grid!important;gap:16px!important;justify-items:center;width:100%}',
+'#mainMenu[hidden]{display:none!important}',
+'#mainMenu .menuBtn{width:min(72vw,278px)!important;height:62px!important;font-size:25px!important;letter-spacing:3px!important;gap:10px!important}',
+'#mainMenu .menuBtn img{width:32px!important;height:32px!important}',
+'#mainMenu .menuBtn.chosen i{left:-40px!important;top:15px!important}',
+'#saveLabel{top:auto!important;bottom:calc(6.5dvh + var(--sa-b))!important;font-size:12px!important;padding:4px 12px!important;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;z-index:25!important}',
+'body.m-playing #saveLabel{display:none!important}',
+'#mTag{position:absolute;top:calc(clamp(280px,48dvh,480px) + 18px);left:0;right:0;text-align:center;z-index:24;pointer-events:none;color:#ffe7af;text-shadow:0 2px 0 #3c2014}',
+'#mTag b{display:inline-flex;align-items:center;gap:6px;font-size:14px;letter-spacing:3px;background:#6e3a1ed9;border:2px solid #ffc76d;border-radius:999px;padding:4px 14px;box-shadow:0 3px 0 #21110d}',
+'#mTag span{display:block;margin-top:8px;font-size:12px;color:#d7e7bb;letter-spacing:1px}',
+'body.m-playing #mTag{display:none!important}',
+'#mControls{position:absolute;left:0;right:0;top:calc(var(--mtop) + var(--mvh));bottom:0;z-index:45;pointer-events:none;display:none}',
+'#mControls.show{display:block}',
+'#mJoy{position:absolute;left:12px;bottom:calc(24px + var(--sa-b));width:var(--joy-size);height:var(--joy-size);border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(circle at 35% 30%,#ffffff1c,#00000022 72%);box-shadow:inset 0 0 0 2px #f8d99730,0 5px 0 #08140f80;display:flex;align-items:center;justify-content:center;user-select:none}',
+'#mJoy:before{content:"";position:absolute;inset:8%;border-radius:50%;border:2px dashed #ffe4a74a;pointer-events:none}',
+'#mJoyBase{width:62%;height:62%;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff4cf,#e8a552 55%,#a35326);border:3px solid #592717;box-shadow:inset 0 3px #fff7d1,0 5px 0 #3a1a12,0 8px 10px #0006;display:block;position:relative;pointer-events:none}',
+'#mJoyKnob{position:absolute;left:50%;top:50%;width:48%;height:48%;margin:-24% 0 0 -24%;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fffce8,#ffd45c 55%,#db7b24);border:3px solid #6a2d16;box-shadow:inset 0 2px #fffbd0,0 4px 0 #5a2a18,0 6px 8px #0007;pointer-events:none;will-change:transform}',
+'#mJoy.active #mJoyBase{box-shadow:inset 0 3px #fff7d1,0 5px 0 #3a1a12,0 0 0 5px #ffd76b44}',
+'#mJoy .mJoyLabel{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-size:11px;color:#fbe1aa;text-shadow:0 1px #4a2416;letter-spacing:2px;pointer-events:none;white-space:nowrap}',
+'#mControls .mTouch{position:absolute;border:3px solid #5e2a16;background:linear-gradient(#fff3b0,#ffd15b 48%,#f0a033);color:#5b2a12;font-weight:900;text-shadow:0 1px #fff2a8;box-shadow:inset 0 3px #fffbd0,inset 0 -4px #d98325,0 5px 0 #5b2a16,0 8px 10px #0006;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;gap:0;line-height:1.05;white-space:nowrap;user-select:none;padding:0;translate:none!important;filter:none!important}',
+'#mControls .mTouch.down{transform:translateY(3px);box-shadow:inset 0 2px #fffbd0,inset 0 -2px #d98325,0 2px 0 #5b2a16;filter:brightness(.96)!important}',
+'#mAttack{right:12px;bottom:calc(22px + var(--sa-b));width:var(--attack-size);height:var(--attack-size);border-radius:50%;flex-direction:column;background:linear-gradient(#ffd086,#ff9a3a 45%,#e76620)!important;border-color:#5d2013!important;color:#fff7d5!important;text-shadow:0 2px #6d2613!important;box-shadow:inset 0 3px #ffe5a0,inset 0 -4px #b8401a,0 5px 0 #4d1d12,0 8px 12px #0007!important}',
+'#mAttack img{width:34px!important;height:34px!important;filter:drop-shadow(0 2px 0 #5c2a1c);pointer-events:none}',
+'#mAttack>span:last-child{font-size:15px;letter-spacing:2px}',
+'#mInteract{right:calc(var(--attack-size) + 22px);bottom:calc(46px + var(--sa-b));width:clamp(86px,26vw,110px);height:clamp(54px,15vw,66px);border-radius:20px;font-size:17px;flex-direction:row;gap:4px;padding:3px 5px}',
+'#mInteract img{width:clamp(24px,7vw,30px)!important;height:clamp(24px,7vw,30px)!important;pointer-events:none}',
+'#mInteract.dim{filter:saturate(.72) brightness(.9)!important}',
+'#mBag{right:18px;bottom:calc(22px + var(--sa-b) + var(--attack-size) + 14px);width:clamp(50px,14vw,58px);height:clamp(50px,14vw,58px);border-radius:16px;font-size:12px;flex-direction:column;gap:1px}',
+'#mBag img{width:clamp(24px,7vw,28px)!important;height:clamp(24px,7vw,28px)!important;pointer-events:none}',
+'#mRotate{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 30%,#294a37,#0b211b 70%);color:#ffe3a3;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:12px}',
+'#mRotate .phone{width:54px;height:92px;border:4px solid #ffd37f;border-radius:12px;box-shadow:0 6px 0 #5a2a16;animation:mRot 1.6s ease-in-out infinite alternate}',
+'#mRotate b{font-size:22px;letter-spacing:3px}',
+'#mRotate span{font-size:14px;color:#d5e6c3}',
+'@keyframes mRot{to{transform:rotate(90deg)}}',
+'@media (orientation:landscape) and (max-height:560px) and (pointer:coarse){#mRotate{display:flex}}',
+'#stage button:enabled:hover{translate:none!important;filter:none!important}',
+'#stage button:enabled:active{translate:0 1px;filter:brightness(.95)}',
+'#toast{pointer-events:none}',
+'@media (max-height:660px){#mTag span{display:none}#mainMenu{gap:12px!important}#mainMenu .menuBtn{height:56px!important;font-size:23px!important}}',
+'@media (max-width:380px){#profile{transform:scale(.65)}#status{transform:scale(.64)}#corner{transform:scale(.8)}}',
+'@media (max-width:340px){#profile{transform:scale(.58)}#status{transform:scale(.58)}}',
+'@media (prefers-reduced-motion:reduce){#mRotate .phone{animation:none}}'
+].join('\n');
+
+var st=document.createElement('style');st.id='mobile-style';st.textContent=css;document.head.appendChild(st);
+document.documentElement.classList.add('portrait-mobile');document.body.classList.add('portrait-mobile');
+document.title='星露农场 · 竖屏手游';
+
+var stage=$('stage'),world=$('world');
+var view=document.createElement('div');view.id='mView';stage.insertBefore(view,world);view.appendChild(world);
+
+var tag=document.createElement('div');tag.id='mTag';
+tag.innerHTML='<b>🌱 竖屏触控版</b><span>左边摇杆走路 · 右边轻点互动</span>';
+stage.insertBefore(tag,$('hud'));
+
+var ctrl=document.createElement('div');ctrl.id='mControls';
+ctrl.innerHTML=
+ '<div id="mJoy" role="group" aria-label="移动摇杆"><div id="mJoyBase"><div id="mJoyKnob"></div></div><span class="mJoyLabel">移动</span></div>'+
+ '<button id="mAttack" class="mTouch" type="button" aria-label="攻击"><span id="mAtkIcon"></span><span>攻击</span></button>'+
+ '<button id="mInteract" class="mTouch" type="button" aria-label="互动"><span id="mActIcon"></span><span id="mActLabel">互动</span></button>'+
+ '<button id="mBag" class="mTouch" type="button" aria-label="打开背包"><span id="mBagIcon"></span><span>背包</span></button>';
+stage.appendChild(ctrl);
+
+var rotate=document.createElement('div');rotate.id='mRotate';
+rotate.innerHTML='<div class="phone"></div><b>请把手机竖起来</b><span>《星露农场》是竖屏手游，竖着拿更好玩</span>';
+document.body.appendChild(rotate);
+
+var atkIcon=$('mAtkIcon'),actIcon=$('mActIcon'),actLabel=$('mActLabel'),actBtn=$('mInteract');
+atkIcon.innerHTML=icon('w0',34);$('mBagIcon').innerHTML=icon('bag',26);
+
+var show=false;
+function canControl(){return !!(typeof state!=='undefined'&&state&&play&&!modal&&sleeping<=0)}
+
+/* ---------------- 左侧虚拟摇杆 ---------------- */
+var joyEl=$('mJoy'),knob=$('mJoyKnob'),joy={id:null,ax:0,ay:0},joyKeys=new Set();
+function updateJoy(e){
+ var r=joyEl.getBoundingClientRect();if(!r.width)return;
+ var max=Math.max(20,r.width*.32);
+ var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ knob.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px)';
+ joy.ax=dx/max;joy.ay=dy/max;
+ if(Math.abs(joy.ax)<.2)joy.ax=0;if(Math.abs(joy.ay)<.2)joy.ay=0
+}
+function resetJoy(){
+ var id=joy.id;joy.id=null;joy.ax=joy.ay=0;joyEl.classList.remove('active');knob.style.transform='translate(0px,0px)';
+ if(id!==null){try{joyEl.releasePointerCapture(id)}catch(err){}}
+}
+function syncJoyKeys(){
+ for(var k of joyKeys)keys.delete(k);joyKeys.clear();
+ if(!canControl()||joy.id===null)return;
+ if(joy.ax>.25){keys.add('KeyD');joyKeys.add('KeyD')}
+ if(joy.ax<-.25){keys.add('KeyA');joyKeys.add('KeyA')}
+ if(joy.ay>.25){keys.add('KeyS');joyKeys.add('KeyS')}
+ if(joy.ay<-.25){keys.add('KeyW');joyKeys.add('KeyW')}
+}
+joyEl.addEventListener('pointerdown',function(e){
+ if(!canControl()||joy.id!==null)return;e.preventDefault();
+ joy.id=e.pointerId;joyEl.classList.add('active');
+ try{joyEl.setPointerCapture(e.pointerId)}catch(err){}
+ updateJoy(e)
+});
+joyEl.addEventListener('pointermove',function(e){if(e.pointerId!==joy.id)return;e.preventDefault();updateJoy(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(function(t){joyEl.addEventListener(t,function(e){if(e.pointerId===joy.id){e.preventDefault();resetJoy()}})});
+addEventListener('blur',function(){resetJoy();releaseAttack()});
+
+/* ---------------- 右侧触屏按键 ---------------- */
+var atkBtn=$('mAttack'),atkId=null,atkAdded=false;
+function releaseAttack(){
+ var id=atkId;atkId=null;atkBtn.classList.remove('down');
+ if(id!==null){try{atkBtn.releasePointerCapture(id)}catch(err){}}
+}
+atkBtn.addEventListener('pointerdown',function(e){
+ if(!canControl()||atkId!==null)return;e.preventDefault();
+ atkId=e.pointerId;atkBtn.classList.add('down');
+ try{atkBtn.setPointerCapture(e.pointerId)}catch(err){}
+ attack()
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(function(t){atkBtn.addEventListener(t,function(e){if(e.pointerId===atkId){e.preventDefault();releaseAttack()}})});
+function syncAttackKey(){
+ if(atkId!==null&&canControl()){
+  if(!keys.has('KeyJ')){keys.add('KeyJ');atkAdded=true}
+ }else if(atkAdded){keys.delete('KeyJ');atkAdded=false}
+}
+actBtn.addEventListener('click',function(e){
+ if(!canControl())return;e.preventDefault();
+ var a=action();
+ if(a.id==='swing'&&state.map===0){tell('靠近田地、木屋或商店再点互动');return}
+ interact()
+});
+$('mBag').addEventListener('click',function(e){if(!canControl())return;e.preventDefault();perform('bag')});
+ctrl.addEventListener('contextmenu',function(e){e.preventDefault()});
+stage.addEventListener('contextmenu',function(e){e.preventDefault()});
+document.addEventListener('gesturestart',function(e){e.preventDefault()});
+
+/* ---------------- 互动按钮上的当前动作提示 ---------------- */
+var lastActStamp='',lastWeapon='';
+function updateMobileAction(){
+ var a=action(),label='互动';
+ if(a.id==='warp')label='传送';
+ else if(a.id==='sleep')label='睡觉';
+ else if(a.id==='shop')label='进店';
+ else if(a.id==='hoe')label='锄地';
+ else if(a.id==='sow')label='播种';
+ else if(a.id==='harvest')label='收获';
+ else if(a.id==='water')label='浇水';
+ else if(a.id==='wait')label='已浇水';
+ else if(a.id==='swing')label=state.map===0?'互动':'挥剑';
+ var isDim=(a.id==='wait')||(a.id==='swing'&&state.map===0);
+ var stamp=label+'|'+a.icon+'|'+(isDim?'d':'');
+ if(stamp!==lastActStamp){
+  lastActStamp=stamp;actLabel.textContent=label;actIcon.innerHTML=icon(a.icon,28);actBtn.classList.toggle('dim',isDim);actBtn.setAttribute('aria-label',a.text);actBtn.title=a.text
+ }
+ var w=state.equip.w;if(w!==lastWeapon){lastWeapon=w;atkIcon.innerHTML=icon(w,34)}
+}
+
+/* ---------------- 手机友好的动作提示文字 ---------------- */
+var mobileHintStamp='';
+contextHUD=function(){
+ if(!state)return;
+ var a=action(),text=a.text;
+ if(a.id==='swing'){
+  if(state.map===0)text='靠近田地、木屋或商店';
+  else if(state.map===3)text='向右前往祭坛';
+  else if(state.won&&state.map===4)text='向右返回农场';
+  else text='点攻击键挥剑';
+ }
+ if(a.id==='wait'){
+  var f=state.field[a.i];text='已浇水 · 还需 '+(plants[f.c].nights-f.age)+' 晚';
+ }
+ var stamp=text+a.icon;
+ if(stamp!==mobileHintStamp){mobileHintStamp=stamp;$('context').innerHTML=icon(a.icon,25)+'<span>'+text+'</span>'}
+};
+
+/* ---------------- 竖屏摄像机：整高显示，横向跟随 ---------------- */
+var camX=null,lastMap=-1,lastPlay=null;
+function fitWorld(){
+ var w=view.clientWidth||stage.clientWidth||390,h=view.clientHeight||360;
+ var scale=Math.max(w/W,h/H),visW=w/scale,visH=h/scale;
+ var target;
+ if(play&&state){
+  if(state.map!==lastMap)camX=null;
+  target=clamp(state.x-visW/2,0,Math.max(0,W-visW));
+  if(camX===null)camX=target;else camX+=(target-camX)*.22;
+ }else{
+  target=Math.max(0,(W-visW)/2);camX=target
+ }
+ lastMap=play&&state?state.map:-1;
+ var camY=(H-visH)/2;
+ world.style.transform='translate('+(-camX*scale).toFixed(2)+'px,'+(-camY*scale).toFixed(2)+'px) scale('+scale.toFixed(4)+')'
+}
+
+function mobileLoop(){
+ var playing=!!play;
+ if(playing!==lastPlay){document.body.classList.toggle('m-playing',playing);lastPlay=playing}
+ var ok=canControl();
+ if(ok!==show){show=ok;ctrl.classList.toggle('show',ok);if(!ok){resetJoy();releaseAttack()}}
+ if(ok)updateMobileAction();
+ syncJoyKeys();syncAttackKey();fitWorld();
+ requestAnimationFrame(mobileLoop)
+}
+requestAnimationFrame(mobileLoop);
+
+window.__MOBILE_GAME__={
+ isPortraitGame:true,view:view,controls:ctrl,
+ resetJoy:resetJoy,releaseAttack:releaseAttack,
+ get camX(){return camX}
+};
+})();
 
 </script></body></html>
