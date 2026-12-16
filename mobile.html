@@ -1172,7 +1172,8 @@ boot();
 /* =========================================================================
    星露农场 · 竖屏手游适配层
    - 竖屏手机舞台（桌面预览时居中成手机画幅）
-   - 摄像机跟随：画面放大、横向跟随农夫，整张地图高度完整保留
+   - 全屏游戏画面铺满整个手机屏幕，HUD / 触控按键悬浮在画面上
+   - 摄像机跟随：全屏放大、横向跟随农夫，整张地图高度完整保留
    - 左侧虚拟摇杆 + 右侧「互动 / 攻击 / 背包」触屏按键
    - 自动适配原标题、游戏 HUD、商店 / 背包 / 手册弹窗
    - 键盘玩法继续保留，方便在电脑上调试
@@ -1185,8 +1186,9 @@ var css=[
 'html,body{margin:0!important;width:100%;height:100%;overflow:hidden;background:#081b18}',
 'body.portrait-mobile{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;min-height:100dvh;touch-action:manipulation;-webkit-tap-highlight-color:transparent;color:var(--ink);font:700 17px/1.4 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}',
 '#stage{--sa-b:env(safe-area-inset-bottom, 0px);--mtop:calc(78px + env(safe-area-inset-top, 0px));--mvh:clamp(270px,46dvh,470px);--joy-size:clamp(112px,34vw,138px);--attack-size:clamp(74px,21vw,88px);position:relative!important;left:auto!important;top:auto!important;flex:0 0 auto;width:min(100vw,480px);height:100vh;height:100dvh;transform:none!important;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 20% 96%,#265b43 0,transparent 35%),radial-gradient(circle at 84% 90%,#27533d 0,transparent 32%),linear-gradient(#173b2f 0%,#122d24 55%,#0a201b 100%);box-shadow:0 0 0 1px #e8b36422,0 0 80px #000a}',
-'#mView{position:absolute;left:0;top:var(--mtop);width:100%;height:var(--mvh);overflow:hidden;background:#6dc3de;z-index:2;border-radius:0 0 24px 24px;box-shadow:0 4px 0 #b7672e,0 7px 0 #5a2b19,0 13px 18px #0009}',
-'body:not(.m-playing) #mView{top:0;height:clamp(280px,48dvh,480px);border-radius:0 0 30px 30px}',
+'#mView{position:absolute;left:0;top:0;width:100%;height:100vh;height:100dvh;overflow:hidden;background:#6dc3de;background-size:cover;background-position:center 56%;z-index:2}',
+'body:not(.m-playing) #mView #world{opacity:0!important}',
+'body:not(.m-playing) #mView:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,24,20,.62) 0%,rgba(6,24,20,.10) 28%,rgba(6,24,20,.08) 55%,rgba(6,24,20,.72) 100%)}',
 '#mView #world{position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:1152px!important;height:648px!important;max-width:none!important;transform-origin:0 0!important;will-change:transform;touch-action:none}',
 '#hud{position:absolute!important;inset:0!important;z-index:20!important;pointer-events:none}',
 '#hud button{pointer-events:auto}',
@@ -1196,14 +1198,12 @@ var css=[
 'body:not(.m-playing) #corner{top:calc(6px + env(safe-area-inset-top,0px))!important;right:6px!important}',
 '#place{position:absolute!important;top:calc(var(--mtop) + 5px)!important;left:50%!important;transform:translateX(-50%) scale(.76)!important;transform-origin:top center;opacity:1!important;font-size:17px!important;white-space:nowrap;z-index:35!important}',
 '#bossHUD{position:absolute!important;top:calc(var(--mtop) + 3px)!important;left:50%!important;transform:translateX(-50%) scale(.86)!important;transform-origin:top center;width:340px!important;z-index:36!important}',
-'#quick{position:absolute!important;left:50%!important;top:calc(var(--mtop) + var(--mvh) + 10px)!important;bottom:auto!important;transform:translateX(-50%) scale(.88)!important;transform-origin:top center!important;opacity:1!important;z-index:30!important;margin:0!important}',
+'#quick{position:absolute!important;left:50%!important;top:calc(var(--mtop) + 44px)!important;bottom:auto!important;transform:translateX(-50%) scale(.8)!important;transform-origin:top center!important;opacity:1!important;z-index:30!important;margin:0!important}',
 '#quick.wild{display:none!important}',
 '#quick .slot:nth-child(n+5){display:none!important}',
 '#quick .slot b{display:none!important}',
-'#context{position:absolute!important;left:50%!important;bottom:auto!important;top:calc(var(--mtop) + var(--mvh) + 82px)!important;transform:translateX(-50%) scale(.82)!important;transform-origin:top center!important;min-height:0!important;white-space:nowrap;margin:0!important;z-index:30!important;opacity:1!important;padding:6px 12px!important}',
-'#context kbd{display:none!important}',
-'#context img{width:22px!important;height:22px!important}',
-'#toast{top:calc(var(--mtop) + 54px)!important;font-size:14px!important;line-height:1.45!important;max-width:88vw!important;white-space:normal!important;padding:6px 13px!important;z-index:180!important}',
+'#context{display:none!important}',
+'#toast{top:auto;bottom:calc(250px + var(--sa-b));font-size:14px;line-height:1.45;max-width:86vw;white-space:normal;padding:6px 13px;z-index:180!important}',
 '#dawn{z-index:150!important;padding:20px;text-align:center}',
 '#shade{z-index:100!important;padding:10px;background:#1f143dc4!important;backdrop-filter:blur(2px);overscroll-behavior:contain}',
 '#panel{width:100%!important;max-width:430px!important;max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 14px 18px!important;border-radius:10px!important;touch-action:pan-y}',
@@ -1233,18 +1233,19 @@ var css=[
 '#panel .guide h3{font-size:16px!important;margin:10px 0 3px!important}',
 '#panel .guide p{padding:2px 0!important}',
 '#panel .guide kbd{font-size:12px!important;padding:1px 5px!important}',
-'#mainMenu{top:auto!important;bottom:calc(13dvh + var(--sa-b))!important;left:50%!important;transform:translateX(-50%)!important;display:grid!important;gap:16px!important;justify-items:center;width:100%}',
+'#mainMenu{top:auto!important;bottom:calc(clamp(120px,22dvh,215px) + var(--sa-b))!important;left:50%!important;transform:translateX(-50%)!important;display:grid!important;gap:16px!important;justify-items:center;width:100%;z-index:26!important}',
 '#mainMenu[hidden]{display:none!important}',
 '#mainMenu .menuBtn{width:min(72vw,278px)!important;height:62px!important;font-size:25px!important;letter-spacing:3px!important;gap:10px!important}',
 '#mainMenu .menuBtn img{width:32px!important;height:32px!important}',
 '#mainMenu .menuBtn.chosen i{left:-40px!important;top:15px!important}',
-'#saveLabel{top:auto!important;bottom:calc(6.5dvh + var(--sa-b))!important;font-size:12px!important;padding:4px 12px!important;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;z-index:25!important}',
+'#saveLabel{top:auto!important;bottom:calc(clamp(58px,10dvh,118px) + var(--sa-b))!important;font-size:12px!important;padding:4px 12px!important;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;z-index:25!important}',
 'body.m-playing #saveLabel{display:none!important}',
-'#mTag{position:absolute;top:calc(clamp(280px,48dvh,480px) + 18px);left:0;right:0;text-align:center;z-index:24;pointer-events:none;color:#ffe7af;text-shadow:0 2px 0 #3c2014}',
+'#mTag{position:absolute;top:calc(clamp(48px,8dvh,92px) + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(86vw,360px);z-index:24;pointer-events:none;text-align:center;color:#ffe7af;text-shadow:0 2px 0 #3c2014}',
+'#mTag #mPoster{display:block;width:100%;height:auto;border-radius:18px;border:4px solid #ffd37f;box-shadow:0 5px 0 #6c341a,0 12px 24px #000b;margin-bottom:12px;image-rendering:auto;background:#123}',
 '#mTag b{display:inline-flex;align-items:center;gap:6px;font-size:14px;letter-spacing:3px;background:#6e3a1ed9;border:2px solid #ffc76d;border-radius:999px;padding:4px 14px;box-shadow:0 3px 0 #21110d}',
 '#mTag span{display:block;margin-top:8px;font-size:12px;color:#d7e7bb;letter-spacing:1px}',
 'body.m-playing #mTag{display:none!important}',
-'#mControls{position:absolute;left:0;right:0;top:calc(var(--mtop) + var(--mvh));bottom:0;z-index:45;pointer-events:none;display:none}',
+'#mControls{position:absolute;left:0;right:0;top:0;bottom:0;z-index:45;pointer-events:none;display:none}',
 '#mControls.show{display:block}',
 '#mJoy{position:absolute;left:12px;bottom:calc(24px + var(--sa-b));width:var(--joy-size);height:var(--joy-size);border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(circle at 35% 30%,#ffffff1c,#00000022 72%);box-shadow:inset 0 0 0 2px #f8d99730,0 5px 0 #08140f80;display:flex;align-items:center;justify-content:center;user-select:none}',
 '#mJoy:before{content:"";position:absolute;inset:8%;border-radius:50%;border:2px dashed #ffe4a74a;pointer-events:none}',
@@ -1285,8 +1286,9 @@ var stage=$('stage'),world=$('world');
 var view=document.createElement('div');view.id='mView';stage.insertBefore(view,world);view.appendChild(world);
 
 var tag=document.createElement('div');tag.id='mTag';
-tag.innerHTML='<b>🌱 竖屏触控版</b><span>左边摇杆走路 · 右边轻点互动</span>';
+tag.innerHTML='<img id="mPoster" alt="星露农场标题画" src="'+ASSET.title+'"><b>🌱 全屏竖屏手游</b><span>左边摇杆走路 · 右边轻点互动</span>';
 stage.insertBefore(tag,$('hud'));
+view.style.backgroundImage='url("'+ASSET.farm+'")';
 
 var ctrl=document.createElement('div');ctrl.id='mControls';
 ctrl.innerHTML=
